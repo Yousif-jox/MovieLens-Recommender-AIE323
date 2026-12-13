@@ -190,33 +190,48 @@ with tab_rec:
         n = st.slider("Number of recommendations", 5, 20, 10)
 
         ready = (mode == "Existing MovieLens user") or bool(picks)
+        recs = pd.DataFrame()
+        rec_error = None
         if ready:
             try:
                 recs = recommendation_frame(algo, user_id, picks, n)
             except Exception as exc:  # pragma: no cover - defensive UI path
-                st.error(f"Could not generate recommendations: {exc}")
-                recs = pd.DataFrame()
-            if len(recs):
-                st.markdown(f"**Top {n} picks**")
-                show_cols = ["Title", "Year", "Genres"]
-                if recs["Predicted rating"].notna().any():
-                    show_cols.append("Predicted rating")
-                show_cols += ["Match score", "Why"]
-                st.dataframe(recs[show_cols], hide_index=True,
-                             use_container_width=True, height=420)
-                fig, ax = plt.subplots(figsize=(6, 2.4))
-                ax.barh(recs["Title"].str.slice(0, 34)[::-1], recs["Match score"][::-1],
-                        color=PALETTE[0])
-                ax.set_xlabel("Match score (0–100, relative within this list)")
-                ax.set_title("Recommendation strength")
-                st.pyplot(fig, use_container_width=True)
-                plt.close(fig)
-                st.caption("Matching genres: " + ", ".join(top_genres(recs["movieId"].tolist())))
-                st.download_button("Download recommendations (CSV)",
-                                   recs.drop(columns=["movieId"]).to_csv(index=False),
-                                   file_name="recommendations.csv", mime="text/csv")
-        else:
-            st.info("Rate at least one movie on the left to see recommendations.")
+                rec_error = exc
+
+    if not ready:
+        st.info("Rate at least one movie on the left to see recommendations.")
+    elif rec_error is not None:
+        st.error(f"Could not generate recommendations: {rec_error}")
+    elif len(recs):
+        st.markdown(f"**Top {n} picks**")
+        show_cols = ["Title", "Year", "Genres"]
+        if recs["Predicted rating"].notna().any():
+            show_cols.append("Predicted rating")
+        show_cols += ["Match score", "Why"]
+        st.dataframe(
+            recs[show_cols], hide_index=True, use_container_width=True, height=420,
+            column_config={
+                "Title": st.column_config.TextColumn(width=270),
+                "Year": st.column_config.NumberColumn(width=60),
+                "Genres": st.column_config.TextColumn(width=230),
+                "Predicted rating": st.column_config.NumberColumn(format="%.2f", width=110),
+                "Match score": st.column_config.NumberColumn(format="%.0f", width=100),
+                "Why": st.column_config.TextColumn(width=470),
+            },
+        )
+        fig, ax = plt.subplots(figsize=(12, 3.0))
+        ax.barh(recs["Title"].str.slice(0, 40)[::-1], recs["Match score"][::-1],
+                color=PALETTE[0])
+        ax.set_xlabel("Match score (0–100, relative within this list)")
+        ax.set_title("Recommendation strength")
+        st.pyplot(fig, use_container_width=True)
+        plt.close(fig)
+        st.caption("Matching genres: " + ", ".join(top_genres(recs["movieId"].tolist())))
+        st.download_button("Download recommendations (CSV)",
+                           recs.drop(columns=["movieId"]).to_csv(index=False),
+                           file_name="recommendations.csv", mime="text/csv")
+    else:
+        st.warning("No recommendations could be generated for this selection.")
 
 # --------------------------------------------------------------------- segments
 with tab_seg:

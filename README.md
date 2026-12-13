@@ -74,6 +74,7 @@ MovieLens-Recommender-AIE323/
 │   ├── figures/                  # 21 figures used in the notebooks and report
 │   ├── report.pdf                # concise project report
 │   ├── presentation.pptx         # slides
+│   ├── demo.mp4                  # 3.5-minute narrated app demo
 │   └── demo_script.md            # timed walkthrough for the recorded demo
 ├── scripts/
 │   ├── run_pipeline.py           # trains and evaluates everything end to end
@@ -88,7 +89,7 @@ MovieLens-Recommender-AIE323/
 Requires Python 3.11+ (we used 3.13.5 via Anaconda).
 
 ```bash
-git clone <repo-url>
+git clone https://github.com/Yousif-jox/MovieLens-Recommender-AIE323.git
 cd MovieLens-Recommender-AIE323
 python -m venv .venv
 # Windows
