@@ -274,9 +274,14 @@ with tab_seg:
     col_a, col_b = st.columns(2)
     with col_a:
         sizes = pd.Series(clusters).value_counts().sort_index()
-        chart = pd.DataFrame({"Segment": [cluster_names[int(i)] for i in sizes.index],
-                              "Users": sizes.values})
-        st.bar_chart(chart, x="Segment", y="Users", color="#4C72B0")
+        names = [cluster_names[int(i)] for i in sizes.index]
+        # Altair 5.x cannot be imported on Python 3.14 (Streamlit Cloud), so draw with matplotlib.
+        fig, ax = plt.subplots(figsize=(4.6, 2.6))
+        ax.barh(names[::-1], sizes.values[::-1], color=PALETTE[0])
+        ax.set_xlabel("Users")
+        ax.set_title("Users per segment")
+        st.pyplot(fig, use_container_width=True)
+        plt.close(fig)
     with col_b:
         st.markdown("**Genre preference by segment**")
         heat = b["cluster_genres"].copy()
