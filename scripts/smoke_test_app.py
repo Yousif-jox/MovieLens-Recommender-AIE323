@@ -4,6 +4,7 @@ Run:  python scripts/smoke_test_app.py
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
@@ -32,14 +33,32 @@ def main() -> int:
     assert not at.exception, at.exception
     at.multiselect[0].set_value([260, 296, 1]).run()
     assert not at.exception, at.exception
-    for slider in at.slider[:-1]:
-        slider.set_value(5.0)
+    for slider in at.slider:
+        if re.search(r"\(\d{4}\)$", slider.label):
+            slider.set_value(5.0)
     at.run()
     assert not at.exception, at.exception
     assert len(at.dataframe) >= 1
     recs = at.dataframe[0].value
     print("cold start rows:", len(recs), "| genres:", recs["Genres"].iloc[0])
     assert recs["Why"].str.len().min() > 0
+
+    at.radio[0].set_value("Existing MovieLens user").run()
+    assert not at.exception, at.exception
+    at.slider(key="wi_lam").set_value(0.0).run()
+    assert not at.exception, at.exception
+    at.slider(key="wi_g_Action").set_value(1.0).run()
+    at.slider(key="wi_strength").set_value(2.0).run()
+    assert not at.exception, at.exception
+    score_frames = [f for f in at.dataframe if "Predicted rating" in f.value.columns]
+    assert len(score_frames) >= 3, "what-if baseline/modified tables missing"
+    print("what-if: tables rendered | lambda 0.0 + Action +1.0 | OK")
+
+    at.chat_input[0].set_value("Which model has the best NDCG@10?").run()
+    assert not at.exception, at.exception
+    turns = at.session_state["ai_messages"]
+    assert len(turns) == 1 and "Hybrid" in turns[0]["answer"].text
+    print("assistant: answered from metrics | OK")
 
     print("SMOKE TEST PASSED")
     return 0

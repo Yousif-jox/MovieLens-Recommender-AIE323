@@ -8,6 +8,11 @@ cleaning the data, EDA, feature engineering, user segmentation, seven recommenda
 models (two baselines), offline evaluation, and a deployed Streamlit app that
 returns real recommendations for a chosen user or for a new user with no history.
 
+The app also ships the two bonus extensions: an evidence-based AI assistant that
+answers questions about the data, models and segments, and a what-if simulator that
+re-scores the catalogue under new popularity weights and genre preferences. See
+[`reports/bonus.md`](reports/bonus.md) for the verified questions and scenarios.
+
 ## Dataset
 
 - **Source:** [MovieLens ml-latest-small](https://grouplens.org/datasets/movielens/latest/), GroupLens Research
@@ -61,7 +66,7 @@ reached a lower silhouette (0.226), so KMeans was kept.
 
 ```
 MovieLens-Recommender-AIE323/
-├── app/streamlit_app.py          # deployed app: recommendations, segments, insights
+├── app/streamlit_app.py          # deployed app: recommendations, segments, insights, assistant, what-if
 ├── data/
 │   ├── raw/ml-latest-small/      # ratings.csv, movies.csv, tags.csv, links.csv
 │   └── processed/                # train.csv, test.csv (created by the pipeline)
@@ -74,12 +79,16 @@ MovieLens-Recommender-AIE323/
 │   ├── figures/                  # 21 figures used in the notebooks and report
 │   ├── report.pdf                # concise project report
 │   ├── presentation.pptx         # slides
+│   ├── bonus.md                  # bonus features: verified assistant Q&A and what-if scenarios
 │   ├── demo.mp4                  # 3.5-minute narrated app demo
+│   ├── demo_bonus.mp4            # bonus demo: AI assistant and what-if simulator
 │   └── demo_script.md            # timed walkthrough for the recorded demo
 ├── scripts/
 │   ├── run_pipeline.py           # trains and evaluates everything end to end
-│   └── smoke_test_app.py         # headless test of the Streamlit app
-├── src/                          # data, features, recommenders, evaluation, segments, eda
+│   ├── smoke_test_app.py         # headless test of the Streamlit app
+│   └── verify_bonus.py           # 18 checks for the assistant and what-if simulator
+├── src/                          # data, features, recommenders, evaluation, segments, eda,
+│                                 # assistant, whatif
 ├── requirements.txt
 └── README.md
 ```
@@ -127,13 +136,20 @@ python -m nbconvert --to notebook --execute --inplace notebooks/03_recommenders_
 The notebooks call into `src/` instead of re-implementing logic, so the code and the
 notebooks cannot drift apart.
 
+Verify the bonus features (assistant answers and what-if scenarios) against the
+stored results:
+
+```bash
+python scripts/verify_bonus.py
+```
+
 ## Run the app locally
 
 ```bash
 streamlit run app/streamlit_app.py
 ```
 
-The app opens with three tabs:
+The app opens with five tabs:
 
 1. **Get recommendations** — pick an existing user or simulate a new user (cold start),
    choose an algorithm (Hybrid default, item-based, user-based, SVD, genre content),
@@ -142,11 +158,21 @@ The app opens with three tabs:
 2. **Audience segments** — the three mined segments, their sizes, activity and genre
    profiles, plus the KMeans k-selection evidence.
 3. **Data insights** — dataset metrics, the model comparison table, and key figures.
+4. **AI assistant** — ask natural-language questions about the dataset, the models, a
+   segment, a movie or a user. Answers are computed from the shipped bundle and metrics
+   and show an `Evidence:` caption; unknown questions are refused instead of invented.
+   Example buttons cover the questions verified in `reports/bonus.md`.
+5. **What-if** — select a user, move the popularity weight (λ), the content strength and
+   six genre sliders, or apply a preset (Action over romance, Ignore popularity,
+   Sci-Fi night). The baseline and modified top-10 are shown side by side with
+   picks changed, mean popularity, held-out NDCG@10, a rank-movement figure, the genre
+   mix and an auto-written interpretation. Model predictions do not establish causation.
 
 Headless check (used before submission):
 
 ```bash
 python scripts/smoke_test_app.py
+python scripts/verify_bonus.py
 ```
 
 ## Deploy on Streamlit Community Cloud

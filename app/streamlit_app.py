@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from src.recommenders import load_bundle  # noqa: E402
+from src.assistant import MiningAssistant  # noqa: E402
+from src.whatif import FOCUS_GENRES, PRESETS, WhatIfSimulator, make_figure  # noqa: E402
 
 st.set_page_config(page_title="MovieLens Audience Miner", page_icon="🎬", layout="wide")
 
@@ -27,6 +29,12 @@ def get_bundle():
 @st.cache_data(show_spinner=False)
 def load_history():
     return pd.read_csv(ROOT / "data" / "processed" / "train.csv",
+                       usecols=["userId", "movieId", "rating"])
+
+
+@st.cache_data(show_spinner=False)
+def load_test():
+    return pd.read_csv(ROOT / "data" / "processed" / "test.csv",
                        usecols=["userId", "movieId", "rating"])
 
 
@@ -47,6 +55,17 @@ popular_order = (
     .sort_values("n_ratings", ascending=False)
     .index.tolist()
 )
+
+
+@st.cache_resource(show_spinner=False)
+def get_assistant() -> MiningAssistant:
+    tuning = pd.read_csv(ROOT / "models" / "tuning.csv")
+    return MiningAssistant(get_bundle(), load_history(), tuning)
+
+
+@st.cache_resource(show_spinner=False)
+def get_whatif() -> WhatIfSimulator:
+    return WhatIfSimulator(get_bundle(), load_history(), load_test())
 
 
 def fmt_title(mid: int) -> str:
@@ -140,7 +159,8 @@ st.title("🎬 MovieLens Audience Miner")
 st.caption("AIE323 Data Mining — collaborative filtering, hybrid ranking and preference-based audience segmentation "
            f"on {metrics['eda']['n_ratings']:,} ratings from {metrics['eda']['users']:,} users.")
 
-tab_rec, tab_seg, tab_ins = st.tabs(["Get recommendations", "Audience segments", "Data insights"])
+tab_rec, tab_seg, tab_ins, tab_ai, tab_wi = st.tabs(
+    ["Get recommendations", "Audience segments", "Data insights", "AI assistant", "What-if"])
 
 # ----------------------------------------------------------------- recommendations
 with tab_rec:
@@ -303,6 +323,138 @@ with tab_ins:
         if path.exists():
             with cols[i % 2]:
                 st.image(str(path), caption=caption, use_container_width=True)
+
+# -------------------------------------------------------------------- assistant
+with tab_ai:
+    st.markdown(
+        "**Smart data-mining assistant** — every answer is computed live from the shipped "
+        "bundle, the collected metrics and the training log. When the evidence is missing, "
+        "it says so instead of inventing a result.")
+    assistant = get_assistant()
+    if "ai_messages" not in st.session_state:
+        st.session_state.ai_messages = []
+
+    examples = [
+        "How many ratings are in the dataset?",
+        "Which model has the best NDCG@10?",
+        "Recommend 5 movies for user 1",
+        "Why is Shawshank Redemption recommended for user 1?",
+        "What segment is user 1 in?",
+        "How was the hybrid lambda tuned?",
+    ]
+    ex_cols = st.columns(3)
+    clicked = None
+    for i, question in enumerate(examples):
+        if ex_cols[i % 3].button(question, key=f"ai_example_{i}", use_container_width=True):
+            clicked = question
+
+    for turn in st.session_state.ai_messages:
+        with st.chat_message("user"):
+            st.markdown(turn["question"])
+        with st.chat_message("assistant"):
+            st.markdown(turn["answer"].text)
+            table = turn["answer"].table
+            if table is not None and len(table):
+                st.dataframe(table, hide_index=True, use_container_width=True)
+            if turn["answer"].source:
+                st.caption(f"Evidence: {turn['answer'].source}")
+
+    if clicked:
+        st.session_state.ai_messages.append(
+            {"question": clicked, "answer": assistant.answer(clicked)})
+        st.rerun()
+
+    typed = st.chat_input("Ask about the dataset, the models, a segment or a user…")
+    if typed:
+        st.session_state.ai_messages.append(
+            {"question": typed, "answer": assistant.answer(typed)})
+        st.rerun()
+
+    if not st.session_state.ai_messages:
+        st.caption("Pick an example above or type your own question.")
+
+# ---------------------------------------------------------------------- what-if
+with tab_wi:
+    st.markdown(
+        "**What-if simulator** — change the popularity weight or add a genre preference and "
+        "re-run the trained scoring function on the same catalogue. Baseline is the current "
+        "hybrid model; the held-out NDCG uses the temporal test split.")
+    simulator = get_whatif()
+    wi_left, wi_right = st.columns([0.34, 0.66], gap="large")
+
+    with wi_left:
+        wi_defaults = {"wi_lam": float(b["hybrid"].lam), "wi_strength": 1.0, "wi_n": 10}
+        wi_defaults.update({f"wi_g_{genre}": 0.0 for genre in FOCUS_GENRES})
+        for key, value in wi_defaults.items():
+            st.session_state.setdefault(key, value)
+
+        wi_user = st.selectbox("User", sorted(clusters.index.tolist()),
+                               format_func=user_label, key="wi_user")
+        st.markdown("**Presets**")
+        preset_cols = st.columns(3)
+        for i, (name, preset) in enumerate(PRESETS.items()):
+            if preset_cols[i].button(name, key=f"wi_preset_{i}", use_container_width=True):
+                st.session_state.wi_lam = float(preset["lam"])
+                st.session_state.wi_strength = float(preset["strength"])
+                for genre in FOCUS_GENRES:
+                    st.session_state[f"wi_g_{genre}"] = float(
+                        preset["genres"].get(genre, 0.0))
+                st.rerun()
+        wi_lam = st.slider("Popularity weight (lambda)", 0.0, 6.0, step=0.5,
+                           key="wi_lam")
+        wi_strength = st.slider("Content strength (gamma)", 0.0, 3.0, step=0.25,
+                                key="wi_strength")
+        st.markdown("**Genre emphasis** (−1 avoid, +1 prefer)")
+        wi_weights: dict[str, float] = {}
+        genre_cols = st.columns(2)
+        for i, genre in enumerate(FOCUS_GENRES):
+            wi_weights[genre] = genre_cols[i % 2].slider(
+                genre, -1.0, 1.0, step=0.25, key=f"wi_g_{genre}")
+        wi_n = st.slider("List length", 5, 20, key="wi_n")
+
+    with wi_right:
+        try:
+            wi_result = simulator.simulate(wi_user, lam=wi_lam, genre_weights=wi_weights,
+                                           strength=wi_strength, n=wi_n)
+        except Exception as exc:  # pragma: no cover - defensive UI path
+            st.error(f"Could not run the simulation: {exc}")
+        else:
+            s = wi_result.summary
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Picks changed", f"{s['changed']} / {wi_n}")
+            m2.metric("Mean popularity", f"{s['mean_pop_mod']:.0f}",
+                      delta=f"{s['mean_pop_mod'] - s['mean_pop_base']:+.0f}",
+                      help="Mean training ratings of the picks (baseline vs what-if).")
+            if s["ndcg_mod"] is not None:
+                m3.metric("NDCG@10 (held-out)", f"{s['ndcg_mod']:.3f}",
+                          delta=f"{s['ndcg_mod'] - s['ndcg_base']:+.3f}")
+            else:
+                m3.metric("NDCG@10 (held-out)", "n/a")
+            m4.metric("Picks kept", f"{s['overlap']} / {wi_n}")
+
+            show_cols = ["Title", "Predicted rating"]
+            t1, t2 = st.columns(2, gap="medium")
+            with t1:
+                st.markdown("**Baseline** (hybrid)")
+                st.dataframe(wi_result.base[show_cols], hide_index=True,
+                             use_container_width=True, height=360,
+                             column_config={
+                                 "Title": st.column_config.TextColumn(width=250),
+                                 "Predicted rating": st.column_config.NumberColumn(format="%.2f"),
+                             })
+            with t2:
+                st.markdown("**What-if**")
+                st.dataframe(wi_result.modified[show_cols], hide_index=True,
+                             use_container_width=True, height=360,
+                             column_config={
+                                 "Title": st.column_config.TextColumn(width=250),
+                                 "Predicted rating": st.column_config.NumberColumn(format="%.2f"),
+                             })
+
+            fig = make_figure(wi_result, simulator, wi_n)
+            st.pyplot(fig, use_container_width=True)
+            plt.close(fig)
+            st.info(wi_result.interpretation)
 
 st.divider()
 st.caption("Trained offline on MovieLens ml-latest-small (GroupLens). "
