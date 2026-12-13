@@ -2,6 +2,8 @@
 
 **AIE323 Data Mining — Project 5: Movie Recommendation & Audience Mining**
 
+**Live app:** https://movielens-recommender-aie323-kzngcjg4u2hngyotvxshzh.streamlit.app/
+
 We built a movie recommender on the MovieLens `ml-latest-small` dataset and mined the
 audience behind it. The project covers the full data-mining cycle: understanding and
 cleaning the data, EDA, feature engineering, user segmentation, seven recommendation
