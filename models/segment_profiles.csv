@@ -1,0 +1,4 @@
+cluster,size,share,avg_ratings,avg_rating,pos_ratio,neg_ratio,top_genres,name
+1,234,0.384,116.0,3.71,0.58,0.1,"Action, Adventure, Sci-Fi",Action & Adventure Fans
+2,232,0.38,131.1,3.68,0.58,0.11,"Drama, Crime, Thriller",Drama & Crime Fans
+0,144,0.236,160.6,3.54,0.51,0.14,"Comedy, Romance, Children",Critical Comedy & Romance Fans

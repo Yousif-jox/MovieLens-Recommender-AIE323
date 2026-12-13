@@ -1,0 +1,200 @@
+{
+  "eda": {
+    "mean_rating": 3.502,
+    "pct_ge4": 48.2,
+    "users": 610,
+    "median_ratings_user": 70.5,
+    "items": 9724,
+    "top1pct_rating_share": 15.7,
+    "sparsity": 98.3,
+    "n_genres": 19,
+    "median_year": 1999.0,
+    "activity_rating_spearman": -0.14,
+    "n_ratings": 100836,
+    "n_train": 80672,
+    "n_test": 20164,
+    "date_min": "1996-03-29",
+    "date_max": "2018-09-24"
+  },
+  "segmentation": {
+    "k": 3,
+    "kmeans_silhouette": 0.328,
+    "hierarchical_silhouette": 0.226,
+    "pca_explained": [
+      0.344,
+      0.246
+    ],
+    "segments": [
+      {
+        "cluster": 1,
+        "size": 234,
+        "share": 0.384,
+        "avg_ratings": 116.0,
+        "avg_rating": 3.71,
+        "pos_ratio": 0.58,
+        "neg_ratio": 0.1,
+        "top_genres": "Action, Adventure, Sci-Fi",
+        "name": "Action & Adventure Fans"
+      },
+      {
+        "cluster": 2,
+        "size": 232,
+        "share": 0.38,
+        "avg_ratings": 131.1,
+        "avg_rating": 3.68,
+        "pos_ratio": 0.58,
+        "neg_ratio": 0.11,
+        "top_genres": "Drama, Crime, Thriller",
+        "name": "Drama & Crime Fans"
+      },
+      {
+        "cluster": 0,
+        "size": 144,
+        "share": 0.236,
+        "avg_ratings": 160.6,
+        "avg_rating": 3.54,
+        "pos_ratio": 0.51,
+        "neg_ratio": 0.14,
+        "top_genres": "Comedy, Romance, Children",
+        "name": "Critical Comedy & Romance Fans"
+      }
+    ]
+  },
+  "split": {
+    "train": 80672,
+    "test": 20164,
+    "evaluable_test": 20164,
+    "users_with_relevant": 595
+  },
+  "tuned": {
+    "user_k": 10,
+    "item_k": 10,
+    "svd_factors": 50,
+    "hybrid_lambda": 3.0
+  },
+  "models": [
+    {
+      "model": "Popularity baseline",
+      "precision@10": 0.06508474576271187,
+      "recall@10": 0.05231615869014145,
+      "ndcg@10": 0.07358870939244974,
+      "hit@10": 0.34915254237288135,
+      "novelty": 8.451085684884633,
+      "ild": 0.7926185204207803,
+      "coverage": 0.03225806451612903
+    },
+    {
+      "model": "Bias baseline",
+      "rmse": 0.9534518554587753,
+      "mae": 0.7259818917641775,
+      "precision@10": 0.02423728813559322,
+      "recall@10": 0.01830421155797767,
+      "ndcg@10": 0.028241204121831023,
+      "hit@10": 0.18983050847457628,
+      "novelty": 10.59068400208852,
+      "ild": 0.8286456371625863,
+      "coverage": 0.026662277814351546
+    },
+    {
+      "model": "User-based CF",
+      "rmse": 0.9795139061359716,
+      "mae": 0.7498536992820334,
+      "precision@10": 0.01864406779661017,
+      "recall@10": 0.01969574304484837,
+      "ndcg@10": 0.01794480002373952,
+      "hit@10": 0.16440677966101694,
+      "novelty": 11.141543137424122,
+      "ild": 0.7924834435286413,
+      "coverage": 0.44634628044766295
+    },
+    {
+      "model": "Item-based CF",
+      "rmse": 0.9964338245517553,
+      "mae": 0.7476824370937626,
+      "precision@10": 0.03016949152542373,
+      "recall@10": 0.0326253857456181,
+      "ndcg@10": 0.029180073247942764,
+      "hit@10": 0.23389830508474577,
+      "novelty": 10.960008304844688,
+      "ild": 0.8113982004603474,
+      "coverage": 0.521395655036208
+    },
+    {
+      "model": "SVD matrix factorization",
+      "rmse": 0.9124052404569541,
+      "mae": 0.7009701801213072,
+      "precision@10": 0.04,
+      "recall@10": 0.024277297263438056,
+      "ndcg@10": 0.04594619412442089,
+      "hit@10": 0.25254237288135595,
+      "novelty": 10.262426258870056,
+      "ild": 0.8186347684539774,
+      "coverage": 0.06484529295589203
+    },
+    {
+      "model": "Hybrid SVD + Popularity",
+      "rmse": 0.9124052404569541,
+      "mae": 0.7009701801213072,
+      "precision@10": 0.07135593220338983,
+      "recall@10": 0.05658515579479972,
+      "ndcg@10": 0.08038727458843721,
+      "hit@10": 0.3728813559322034,
+      "novelty": 8.504524221920258,
+      "ild": 0.7833055684637605,
+      "coverage": 0.03456221198156682
+    },
+    {
+      "model": "Genre content baseline",
+      "precision@10": 0.015593220338983053,
+      "recall@10": 0.011753605975813137,
+      "ndcg@10": 0.01570676877147398,
+      "hit@10": 0.1288135593220339,
+      "novelty": 12.143525802697178,
+      "ild": 0.1646136071503303,
+      "coverage": 0.5144832126398947
+    }
+  ],
+  "cold_start": [
+    {
+      "ratings_bin": "<20",
+      "users": 66,
+      "ndcg": 0.0411,
+      "precision": 0.0379,
+      "recall": 0.1038
+    },
+    {
+      "ratings_bin": "20-50",
+      "users": 203,
+      "ndcg": 0.0432,
+      "precision": 0.0399,
+      "recall": 0.0664
+    },
+    {
+      "ratings_bin": "50-100",
+      "users": 117,
+      "ndcg": 0.0758,
+      "precision": 0.0615,
+      "recall": 0.0551
+    },
+    {
+      "ratings_bin": "100+",
+      "users": 204,
+      "ndcg": 0.1327,
+      "precision": 0.1191,
+      "recall": 0.0324
+    }
+  ],
+  "catalogue": {
+    "full_items": 9724,
+    "modelled_items": 3038
+  },
+  "figures": {
+    "fig_k_selection": "C:\\Users\\Mega Store\\Desktop\\HR web\\hr-connect-global\\MovieLens-Recommender-AIE323\\reports\\figures\\15_kmeans_selection.png",
+    "fig_pca": "C:\\Users\\Mega Store\\Desktop\\HR web\\hr-connect-global\\MovieLens-Recommender-AIE323\\reports\\figures\\16_segments_pca.png",
+    "fig_segment_genres": "C:\\Users\\Mega Store\\Desktop\\HR web\\hr-connect-global\\MovieLens-Recommender-AIE323\\reports\\figures\\17_segment_genres.png",
+    "fig_segment_sizes": "C:\\Users\\Mega Store\\Desktop\\HR web\\hr-connect-global\\MovieLens-Recommender-AIE323\\reports\\figures\\18_segment_sizes_activity.png",
+    "fig_model_comparison": "C:\\Users\\Mega Store\\Desktop\\HR web\\hr-connect-global\\MovieLens-Recommender-AIE323\\reports\\figures\\19_model_comparison.png",
+    "fig_tuning": "C:\\Users\\Mega Store\\Desktop\\HR web\\hr-connect-global\\MovieLens-Recommender-AIE323\\reports\\figures\\20_hyperparameter_tuning.png",
+    "fig_cold_start": "C:\\Users\\Mega Store\\Desktop\\HR web\\hr-connect-global\\MovieLens-Recommender-AIE323\\reports\\figures\\21_cold_start_ndcg.png"
+  }
+}
