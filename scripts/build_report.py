@@ -500,8 +500,8 @@ story.append(Paragraph(
     "pure ranking is weak (NDCG 0.0459), so we blend its scores with popularity. (3) The tuned blend "
     "(lambda=3.0) reaches the best NDCG (0.0804), hit rate (37.3%) and recall (5.7%) at the cost of "
     "coverage (3.5%). If the business wants catalogue discovery instead of click-through, item-based "
-    "CF (coverage 52.1%) or the content model (51.4%, ILD 0.16 - very diverse lists) are the honest "
-    "alternatives.",
+    "CF (coverage 52.1%) or the content model (coverage 51.4%) are the honest alternatives; the "
+    "content model's lists are genre-narrow (ILD 0.16), so pair it with diversity-aware re-ranking.",
     body,
 ))
 story.append(fig("20_hyperparameter_tuning.png", 425.2, (
@@ -539,9 +539,10 @@ story.append(Paragraph(
     "it immediately from its genre vector. This is why the content model remains in the bundle and in "
     "the app, and why coverage differs so much between models: the hybrid concentrates on items with "
     "strong evidence, while the content model can reach new or rare titles but ranks them less "
-    "accurately. Diversity follows the same trade-off: the content model produces much more varied "
-    "lists (ILD 0.16) than the popularity-heavy hybrid (ILD 0.78), and item-based CF covers 52.1% of "
-    "the catalogue at the cost of ranking quality.",
+    "accurately. Diversity follows the same trade-off: intra-list diversity (1 - mean genre Jaccard, "
+    "higher = more varied) is lower for the genre-focused content model (ILD 0.16) than for the "
+    "hybrid (ILD 0.78), and item-based CF covers 52.1% of the catalogue at the cost of ranking "
+    "quality.",
     body,
 ))
 story.append(Paragraph(
@@ -569,8 +570,8 @@ insights = [
     "the app's cold-start mode simulates this input.",
     "<b>5. Choose the model by business goal, not one leaderboard.</b> The hybrid concentrates on 3.5% "
     "of the catalogue; item-based CF covers 52.1% at lower NDCG, and the content model covers 51.4% "
-    "with high diversity (ILD 0.16 vs 0.78). Discovery-driven surfaces should use the high-coverage "
-    "models or an MMR re-ranker.",
+    "but with narrower genre lists (ILD 0.16 vs 0.78 for the hybrid). Discovery-driven surfaces "
+    "should use the high-coverage models or an MMR re-ranker.",
     "<b>6. Smooth rare-movie averages before showing them.</b> The top 1% of movies hold 15.7% of "
     "ratings; most titles have a handful of ratings. Bayes-smoothed averages (figure 14) prevent a "
     "single 5-star rating from promoting an obscure title.",
