@@ -78,9 +78,9 @@ MovieLens-Recommender-AIE323/
 │   ├── 02_preprocessing_segmentation.ipynb
 │   └── 03_recommenders_evaluation.ipynb
 ├── reports/
-│   ├── figures/                  # 21 figures used in the notebooks and report
-│   ├── report.pdf                # concise project report
-│   ├── presentation.pptx         # slides
+│   ├── figures/                  # 26 figures: EDA, models, bonus tabs, deployed home
+│   ├── report.pdf                # concise project report (with live URL and bonus sections)
+│   ├── presentation.pptx         # 17 slides (including bonus assistant and what-if slides)
 │   ├── bonus.md                  # bonus features: verified assistant Q&A and what-if scenarios
 │   ├── demo.mp4                  # 3.5-minute narrated app demo
 │   ├── demo_bonus.mp4            # bonus demo: AI assistant and what-if simulator
@@ -88,7 +88,9 @@ MovieLens-Recommender-AIE323/
 ├── scripts/
 │   ├── run_pipeline.py           # trains and evaluates everything end to end
 │   ├── smoke_test_app.py         # headless test of the Streamlit app
-│   └── verify_bonus.py           # 18 checks for the assistant and what-if simulator
+│   ├── verify_bonus.py           # 18 checks for the assistant and what-if simulator
+│   ├── build_report.py           # regenerates reports/report.pdf from the figures
+│   └── build_slides.py           # updates the deck with the live URL and bonus slides
 ├── src/                          # data, features, recommenders, evaluation, segments, eda,
 │                                 # assistant, whatif
 ├── requirements.txt
@@ -143,6 +145,13 @@ stored results:
 
 ```bash
 python scripts/verify_bonus.py
+```
+
+Regenerate the PDF report and refresh the slide deck (live URL, bonus slides):
+
+```bash
+python scripts/build_report.py
+python scripts/build_slides.py
 ```
 
 ## Run the app locally
