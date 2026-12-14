@@ -147,7 +147,9 @@ stored results:
 python scripts/verify_bonus.py
 ```
 
-Regenerate the PDF report and refresh the slide deck (live URL, bonus slides):
+Regenerate the PDF report and refresh the slide deck (live URL, bonus slides).
+These two generator scripts additionally need `reportlab`, `pillow` and
+`python-pptx`; the deployed app itself only needs `requirements.txt`:
 
 ```bash
 python scripts/build_report.py
