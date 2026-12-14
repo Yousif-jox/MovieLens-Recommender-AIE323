@@ -44,8 +44,8 @@ MARGIN_B = 48
 FRAME_W = PAGE_W - MARGIN_L - MARGIN_R
 
 COVER_NAMES = [
-    ["Yousif Emad Hassan", "Judy Mohammed", "Ahmed Walid"],
-    ["Sara Saeed", "Nadine Mohamed", "Sama Islam Mohamed H"],
+    ["Yousif Emad", "Ahmed Walid", "Judy Mohamed"],
+    ["Youssef Nabil", "Youssef Ahmed", "Mohamed Salama"],
 ]
 
 # ---------------------------------------------------------------------------
@@ -927,7 +927,7 @@ def build():
         topMargin=MARGIN_T,
         bottomMargin=MARGIN_B,
         title="MovieLens Recommender & Audience Mining - AIE323 Project Report",
-        author="Yousif Emad Hassan, Judy Mohammed, Ahmed Walid, Sara Saeed, Nadine Mohamed, Sama Islam Mohamed H",
+        author="Yousif Emad, Ahmed Walid, Judy Mohamed, Youssef Nabil, Youssef Ahmed, Mohamed Salama",
         subject="AIE323 Data Mining - Project 5",
     )
     frame = Frame(

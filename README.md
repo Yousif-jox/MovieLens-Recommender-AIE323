@@ -228,9 +228,9 @@ a few seconds and later interactions are instant.
 
 ## Team
 
-- Yousif Emad Hassan
-- Judy Mohammed
+- Yousif Emad
 - Ahmed Walid
-- Sara Saeed
-- Nadine Mohamed
-- Sama Islam Mohamed H
+- Judy Mohamed
+- Youssef Nabil
+- Youssef Ahmed
+- Mohamed Salama
