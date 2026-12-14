@@ -82,6 +82,7 @@ MovieLens-Recommender-AIE323/
 │   ├── report.pdf                # concise project report (with live URL and bonus sections)
 │   ├── presentation.pptx         # 17 slides (including bonus assistant and what-if slides)
 │   ├── study_guide.pdf           # 2-page Arabic exam/defense cheat sheet (parts + Q&A)
+│   ├── team_cards/               # 6 two-page Arabic prep cards (one per member)
 │   ├── bonus.md                  # bonus features: verified assistant Q&A and what-if scenarios
 │   ├── demo.mp4                  # 3.5-minute narrated app demo
 │   ├── demo_bonus.mp4            # bonus demo: AI assistant and what-if simulator
