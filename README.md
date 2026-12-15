@@ -82,6 +82,7 @@ MovieLens-Recommender-AIE323/
 │   ├── report.pdf                # concise project report (with live URL and bonus sections)
 │   ├── presentation.pptx         # 17 slides (including bonus assistant and what-if slides)
 │   ├── study_guide.pdf           # 2-page Arabic exam/defense cheat sheet (parts + Q&A)
+│   ├── course_study_guide_ar.pdf # 6-page Arabic complete course study guide (all AIE323 topics linked to the project)
 │   ├── project_summary_ar.pdf    # 4-page Arabic full project summary for the whole team
 │   ├── project_summary_en.pdf    # 4-page English full project summary for the whole team
 │   ├── team_cards/               # 6 two-page Arabic prep cards (one per member)
